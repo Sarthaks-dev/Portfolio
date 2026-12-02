@@ -1,0 +1,8 @@
+{
+  "name": "Sarthak — 3D Creator",
+  "description": "3D Creator portfolio for Sarthak featuring scroll-choreographed showcases, interactive project previews, and an AI Creative Studio for high-resolution rendering and image-to-video animation.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}
