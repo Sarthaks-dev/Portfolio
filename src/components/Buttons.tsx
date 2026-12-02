@@ -21,7 +21,7 @@ export function ContactButton({
         outline: '2px solid #FFFFFF',
         outlineOffset: '-3px',
       }}
-      className={`rounded-full text-white font-medium uppercase tracking-widest px-8 py-3 sm:px-10 sm:py-3.5 md:px-12 md:py-4 text-xs sm:text-sm md:text-base whitespace-nowrap shrink-0 cursor-pointer transition-transform duration-200 hover:scale-[1.03] active:scale-[0.98] focus-visible:ring-2 focus-visible:ring-[#D7E2EA] focus-visible:outline-none ${className}`}
+      className={`rounded-full text-white font-medium uppercase tracking-widest px-5 py-3 sm:px-10 sm:py-3.5 md:px-12 md:py-4 text-xs sm:text-sm md:text-base whitespace-nowrap shrink-0 cursor-pointer transition-transform duration-200 hover:scale-[1.03] active:scale-[0.98] focus-visible:ring-2 focus-visible:ring-[#D7E2EA] focus-visible:outline-none ${className}`}
       {...props}
     >
       {label}

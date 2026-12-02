@@ -18,7 +18,7 @@ export function HeroSection({ onOpenContact }: HeroSectionProps) {
 
   return (
     <section
-      className="h-screen min-h-[680px] flex flex-col justify-between relative bg-[#0C0C0C]"
+      className="h-screen min-h-[640px] sm:min-h-[680px] flex flex-col justify-between relative bg-[#0C0C0C]"
       style={{ overflowX: 'clip' }}
     >
       <FadeIn as="header" delay={0} y={-20} className="relative z-30">
@@ -29,35 +29,35 @@ export function HeroSection({ onOpenContact }: HeroSectionProps) {
           <button
             type="button"
             onClick={() => scrollToSection('about')}
-            className="text-[#D7E2EA] font-medium uppercase tracking-wider text-xs sm:text-sm md:text-lg lg:text-[1.4rem] hover:opacity-70 transition-opacity duration-200 whitespace-nowrap shrink-0 cursor-pointer"
+            className="text-[#D7E2EA] font-medium uppercase tracking-wider text-[11px] sm:text-sm md:text-lg lg:text-[1.4rem] hover:opacity-70 transition-opacity duration-200 whitespace-nowrap shrink-0 cursor-pointer"
           >
             About
           </button>
           <button
             type="button"
             onClick={() => scrollToSection('experience')}
-            className="text-[#D7E2EA] font-medium uppercase tracking-wider text-xs sm:text-sm md:text-lg lg:text-[1.4rem] hover:opacity-70 transition-opacity duration-200 whitespace-nowrap shrink-0 cursor-pointer"
+            className="text-[#D7E2EA] font-medium uppercase tracking-wider text-[11px] sm:text-sm md:text-lg lg:text-[1.4rem] hover:opacity-70 transition-opacity duration-200 whitespace-nowrap shrink-0 cursor-pointer"
           >
             Experience
           </button>
           <button
             type="button"
             onClick={() => scrollToSection('work')}
-            className="text-[#D7E2EA] font-medium uppercase tracking-wider text-xs sm:text-sm md:text-lg lg:text-[1.4rem] hover:opacity-70 transition-opacity duration-200 whitespace-nowrap shrink-0 cursor-pointer"
+            className="text-[#D7E2EA] font-medium uppercase tracking-wider text-[11px] sm:text-sm md:text-lg lg:text-[1.4rem] hover:opacity-70 transition-opacity duration-200 whitespace-nowrap shrink-0 cursor-pointer"
           >
             Work
           </button>
           <button
             type="button"
             onClick={() => scrollToSection('projects')}
-            className="text-[#D7E2EA] font-medium uppercase tracking-wider text-xs sm:text-sm md:text-lg lg:text-[1.4rem] hover:opacity-70 transition-opacity duration-200 whitespace-nowrap shrink-0 cursor-pointer"
+            className="text-[#D7E2EA] font-medium uppercase tracking-wider text-[11px] sm:text-sm md:text-lg lg:text-[1.4rem] hover:opacity-70 transition-opacity duration-200 whitespace-nowrap shrink-0 cursor-pointer"
           >
             Projects
           </button>
           <button
             type="button"
             onClick={onOpenContact}
-            className="text-[#D7E2EA] font-medium uppercase tracking-wider text-xs sm:text-sm md:text-lg lg:text-[1.4rem] hover:opacity-70 transition-opacity duration-200 whitespace-nowrap shrink-0 cursor-pointer"
+            className="text-[#D7E2EA] font-medium uppercase tracking-wider text-[11px] sm:text-sm md:text-lg lg:text-[1.4rem] hover:opacity-70 transition-opacity duration-200 whitespace-nowrap shrink-0 cursor-pointer"
           >
             Contact
           </button>
@@ -84,7 +84,7 @@ export function HeroSection({ onOpenContact }: HeroSectionProps) {
         }}
       />
 
-      <div className="absolute left-1/2 -translate-x-1/2 z-10 w-[280px] sm:w-[360px] md:w-[440px] lg:w-[520px] top-1/2 -translate-y-1/2 sm:top-auto sm:translate-y-0 sm:bottom-0 pointer-events-auto">
+      <div className="absolute left-1/2 -translate-x-1/2 z-10 w-[245px] min-[390px]:w-[280px] sm:w-[360px] md:w-[440px] lg:w-[520px] top-1/2 -translate-y-1/2 sm:top-auto sm:translate-y-0 sm:bottom-0 pointer-events-auto">
         <FadeIn delay={0.6} y={30}>
           <Magnet
             padding={150}
@@ -103,10 +103,10 @@ export function HeroSection({ onOpenContact }: HeroSectionProps) {
         </FadeIn>
       </div>
 
-      <div className="flex justify-between items-end px-6 md:px-10 pb-7 sm:pb-8 md:pb-10 relative z-20">
+      <div className="flex justify-between items-end gap-3 px-4 sm:px-6 md:px-10 pb-7 sm:pb-8 md:pb-10 relative z-20">
         <FadeIn delay={0.35} y={20}>
           <p
-            className="text-[#D7E2EA] font-light uppercase tracking-wide leading-snug max-w-[180px] sm:max-w-[260px] md:max-w-[330px]"
+            className="text-[#D7E2EA] font-light uppercase tracking-wide leading-snug max-w-[165px] sm:max-w-[260px] md:max-w-[330px]"
             style={{ fontSize: 'clamp(0.75rem, 1.4vw, 1.5rem)' }}
           >
             a software engineer building intelligent, scalable and impactful digital solutions

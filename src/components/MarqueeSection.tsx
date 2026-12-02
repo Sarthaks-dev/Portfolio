@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { useReducedMotion } from 'motion/react';
 import {
   CAPABILITIES,
   TECH_MARQUEE_ROW_1,
@@ -19,33 +20,33 @@ function TechMarqueeCard({ tech }: { tech: MarqueeTechItem }) {
         borderColor: isHovered ? tech.borderHoverColor : 'rgba(215, 226, 234, 0.14)',
         boxShadow: isHovered ? `0 10px 32px -12px ${tech.glowColor}` : 'none',
       }}
-      className="w-[420px] h-[270px] shrink-0 rounded-2xl overflow-hidden bg-[#111113] border p-6 flex flex-col justify-between transition-all duration-200"
+      className="w-[280px] sm:w-[360px] md:w-[420px] h-[220px] sm:h-[250px] md:h-[270px] shrink-0 rounded-2xl overflow-hidden bg-[#111113] border p-5 sm:p-6 flex flex-col justify-between transition-all duration-200 select-none"
     >
       <div className="flex items-start justify-between gap-4">
         <div
-          className="w-11 h-11 rounded-xl border border-[#D7E2EA]/12 bg-[#0C0C0C] flex items-center justify-center relative"
+          className="w-10 h-10 sm:w-11 sm:h-11 rounded-xl border border-[#D7E2EA]/12 bg-[#0C0C0C] flex items-center justify-center relative"
           style={{
             boxShadow: `0 0 22px ${tech.glowColor}`,
           }}
         >
-          <TechIcon iconKey={tech.iconKey} color={tech.accentColor} className="w-6 h-6" />
+          <TechIcon iconKey={tech.iconKey} color={tech.accentColor} className="w-5 h-5 sm:w-6 sm:h-6" />
         </div>
 
-        <span className="text-2xl font-black tabular-nums text-[#D7E2EA]/25 leading-none">
+        <span className="text-xl sm:text-2xl font-black tabular-nums text-[#D7E2EA]/25 leading-none">
           {tech.number}
         </span>
       </div>
 
       <div>
-        <h3 className="text-3xl font-black uppercase tracking-tight text-[#D7E2EA] leading-tight">
+        <h3 className="text-2xl sm:text-3xl font-black uppercase tracking-tight text-[#D7E2EA] leading-tight">
           {tech.name}
         </h3>
       </div>
 
-      <div className="pt-3 border-t border-[#D7E2EA]/10 flex items-center justify-between text-xs uppercase tracking-widest text-[#D7E2EA]/55">
-        <span>{tech.category}</span>
+      <div className="pt-3 border-t border-[#D7E2EA]/10 flex items-center justify-between text-[11px] sm:text-xs uppercase tracking-widest text-[#D7E2EA]/55 gap-2">
+        <span className="truncate">{tech.category}</span>
         <span
-          className="w-1.5 h-1.5 rounded-full opacity-75"
+          className="w-1.5 h-1.5 rounded-full opacity-75 shrink-0"
           style={{ backgroundColor: tech.accentColor }}
           aria-hidden="true"
         />
@@ -56,34 +57,119 @@ function TechMarqueeCard({ tech }: { tech: MarqueeTechItem }) {
 
 export function MarqueeSection() {
   const sectionRef = useRef<HTMLElement>(null);
-  const [offset, setOffset] = useState(0);
+  const row1Ref = useRef<HTMLDivElement>(null);
+  const row2Ref = useRef<HTMLDivElement>(null);
+  const swipe1Ref = useRef(0);
+  const swipe2Ref = useRef(0);
+  const prefersReducedMotion = useReducedMotion();
 
   useEffect(() => {
+    const row1 = row1Ref.current;
+    const row2 = row2Ref.current;
+    if (!row1 || !row2) return;
+
     let rafId = 0;
 
-    const updateOffset = () => {
+    const applyRowTransform = (
+      rowEl: HTMLDivElement,
+      baseX: number,
+      swipeRef: { current: number }
+    ) => {
+      let x = baseX + swipeRef.current;
+      // Only apply seamless wrap when user actively swipes horizontally
+      if (swipeRef.current !== 0) {
+        const cycleWidth = rowEl.scrollWidth / 3;
+        if (cycleWidth > 0) {
+          while (x > 0) {
+            swipeRef.current -= cycleWidth;
+            x -= cycleWidth;
+          }
+          while (x < -cycleWidth * 2) {
+            swipeRef.current += cycleWidth;
+            x += cycleWidth;
+          }
+        }
+      }
+      rowEl.style.transform = `translate3d(${x}px, 0, 0)`;
+    };
+
+    const updateTransforms = () => {
       const section = sectionRef.current;
       if (!section) return;
-      const sectionTop = section.offsetTop;
-      const nextOffset = (window.scrollY - sectionTop + window.innerHeight) * 0.3;
-      setOffset(nextOffset);
+
+      const base = prefersReducedMotion
+        ? 0
+        : (window.scrollY - section.offsetTop + window.innerHeight) * 0.3 - 200;
+
+      applyRowTransform(row1, base, swipe1Ref);
+      applyRowTransform(row2, -base, swipe2Ref);
     };
 
-    const handleScroll = () => {
+    const scheduleUpdate = () => {
       cancelAnimationFrame(rafId);
-      rafId = requestAnimationFrame(updateOffset);
+      rafId = requestAnimationFrame(updateTransforms);
     };
 
-    updateOffset();
-    window.addEventListener('scroll', handleScroll, { passive: true });
-    window.addEventListener('resize', handleScroll, { passive: true });
+    const attachRowSwipe = (rowEl: HTMLDivElement, swipeRef: { current: number }) => {
+      let startX = 0;
+      let startY = 0;
+      let startSwipe = 0;
+      let axis: 'undecided' | 'x' | 'y' = 'undecided';
+
+      const onTouchStart = (e: TouchEvent) => {
+        const touch = e.touches[0];
+        if (!touch) return;
+        startX = touch.clientX;
+        startY = touch.clientY;
+        startSwipe = swipeRef.current;
+        axis = 'undecided';
+      };
+
+      const onTouchMove = (e: TouchEvent) => {
+        const touch = e.touches[0];
+        if (!touch) return;
+        const dx = touch.clientX - startX;
+        const dy = touch.clientY - startY;
+
+        if (axis === 'undecided') {
+          if (Math.abs(dx) < 8 && Math.abs(dy) < 8) return;
+          axis = Math.abs(dx) > Math.abs(dy) * 1.25 ? 'x' : 'y';
+        }
+
+        if (axis !== 'x') return;
+        swipeRef.current = startSwipe + dx;
+        scheduleUpdate();
+      };
+
+      rowEl.addEventListener('touchstart', onTouchStart, { passive: true });
+      rowEl.addEventListener('touchmove', onTouchMove, { passive: true });
+
+      return () => {
+        rowEl.removeEventListener('touchstart', onTouchStart);
+        rowEl.removeEventListener('touchmove', onTouchMove);
+      };
+    };
+
+    updateTransforms();
+
+    if (!prefersReducedMotion) {
+      window.addEventListener('scroll', scheduleUpdate, { passive: true });
+      window.addEventListener('resize', scheduleUpdate, { passive: true });
+    }
+
+    const detachRow1 = attachRowSwipe(row1, swipe1Ref);
+    const detachRow2 = attachRowSwipe(row2, swipe2Ref);
 
     return () => {
       cancelAnimationFrame(rafId);
-      window.removeEventListener('scroll', handleScroll);
-      window.removeEventListener('resize', handleScroll);
+      if (!prefersReducedMotion) {
+        window.removeEventListener('scroll', scheduleUpdate);
+        window.removeEventListener('resize', scheduleUpdate);
+      }
+      detachRow1();
+      detachRow2();
     };
-  }, []);
+  }, [prefersReducedMotion]);
 
   const row1Items = [...TECH_MARQUEE_ROW_1, ...TECH_MARQUEE_ROW_1, ...TECH_MARQUEE_ROW_1];
   const row2Items = [...TECH_MARQUEE_ROW_2, ...TECH_MARQUEE_ROW_2, ...TECH_MARQUEE_ROW_2];
@@ -99,18 +185,19 @@ export function MarqueeSection() {
         <FadeIn delay={0} y={40}>
           <h2
             className="hero-heading font-black uppercase text-center leading-none tracking-tight"
-            style={{ fontSize: 'clamp(3rem, 11vw, 144px)' }}
+            style={{ fontSize: 'clamp(2.5rem, 11vw, 144px)' }}
           >
             Tech Stack
           </h2>
         </FadeIn>
       </div>
 
-      <div className="flex flex-col gap-3">
+      <div className="flex flex-col gap-3" style={{ touchAction: 'pan-y' }}>
         <div
+          ref={row1Ref}
           className="flex gap-3 w-max"
           style={{
-            transform: `translate3d(${offset - 200}px, 0, 0)`,
+            transform: 'translate3d(-200px, 0, 0)',
             willChange: 'transform',
           }}
         >
@@ -120,9 +207,10 @@ export function MarqueeSection() {
         </div>
 
         <div
+          ref={row2Ref}
           className="flex gap-3 w-max"
           style={{
-            transform: `translate3d(${-(offset - 200)}px, 0, 0)`,
+            transform: 'translate3d(200px, 0, 0)',
             willChange: 'transform',
           }}
         >

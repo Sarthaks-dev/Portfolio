@@ -12,30 +12,24 @@ export function SelectedWorkSection({ onSelectWork }: SelectedWorkSectionProps) 
   const sectionRef = useRef<HTMLElement>(null);
   const viewportRef = useRef<HTMLDivElement>(null);
   const trackRef = useRef<HTMLDivElement>(null);
+  const swipeOffsetRef = useRef(0);
+  const didSwipeRef = useRef(false);
   const prefersReducedMotion = useReducedMotion();
 
   useEffect(() => {
     const track = trackRef.current;
-    if (!track) return;
-
-    if (prefersReducedMotion) {
-      track.style.transform = 'translate3d(0px, 0, 0)';
-      return;
-    }
+    const viewport = viewportRef.current;
+    if (!track || !viewport) return;
 
     let rafId = 0;
 
-    const updateOffset = () => {
+    const getScrollTranslateX = (): number => {
+      if (prefersReducedMotion) return 0;
       const section = sectionRef.current;
-      const viewport = viewportRef.current;
-      const currentTrack = trackRef.current;
-      if (!section || !viewport || !currentTrack) return;
+      if (!section) return 0;
 
-      const maxTravel = Math.max(0, currentTrack.scrollWidth - viewport.clientWidth);
-      if (maxTravel <= 0) {
-        currentTrack.style.transform = 'translate3d(0px, 0, 0)';
-        return;
-      }
+      const maxTravel = Math.max(0, track.scrollWidth - viewport.clientWidth);
+      if (maxTravel <= 0) return 0;
 
       const rect = section.getBoundingClientRect();
       const vh = window.innerHeight || 800;
@@ -44,24 +38,92 @@ export function SelectedWorkSection({ onSelectWork }: SelectedWorkSectionProps) 
       const span = Math.max(1, startTop - endTop);
       const rawProgress = (startTop - rect.top) / span;
       const progress = Math.min(1, Math.max(0, rawProgress));
-      const translateX = -(progress * maxTravel);
-
-      currentTrack.style.transform = `translate3d(${translateX}px, 0, 0)`;
+      return -(progress * maxTravel);
     };
 
-    const handleScroll = () => {
+    const updateOffset = () => {
+      const maxTravel = Math.max(0, track.scrollWidth - viewport.clientWidth);
+      if (maxTravel <= 0) {
+        swipeOffsetRef.current = 0;
+        track.style.transform = 'translate3d(0px, 0, 0)';
+        return;
+      }
+
+      const baseTranslateX = getScrollTranslateX();
+      const total = Math.min(0, Math.max(-maxTravel, baseTranslateX + swipeOffsetRef.current));
+      swipeOffsetRef.current = total - baseTranslateX;
+      track.style.transform = `translate3d(${total}px, 0, 0)`;
+    };
+
+    const scheduleUpdate = () => {
       cancelAnimationFrame(rafId);
       rafId = requestAnimationFrame(updateOffset);
     };
 
+    let startX = 0;
+    let startY = 0;
+    let startSwipe = 0;
+    let axis: 'undecided' | 'x' | 'y' = 'undecided';
+
+    const onTouchStart = (e: TouchEvent) => {
+      const touch = e.touches[0];
+      if (!touch) return;
+      startX = touch.clientX;
+      startY = touch.clientY;
+      startSwipe = swipeOffsetRef.current;
+      axis = 'undecided';
+      didSwipeRef.current = false;
+    };
+
+    const onTouchMove = (e: TouchEvent) => {
+      const touch = e.touches[0];
+      if (!touch) return;
+      const dx = touch.clientX - startX;
+      const dy = touch.clientY - startY;
+
+      if (axis === 'undecided') {
+        if (Math.abs(dx) < 8 && Math.abs(dy) < 8) return;
+        axis = Math.abs(dx) > Math.abs(dy) * 1.25 ? 'x' : 'y';
+        if (axis === 'x') {
+          didSwipeRef.current = true;
+        }
+      }
+
+      if (axis !== 'x') return;
+      swipeOffsetRef.current = startSwipe + dx;
+      scheduleUpdate();
+    };
+
+    const onTouchEnd = () => {
+      if (didSwipeRef.current) {
+        window.setTimeout(() => {
+          didSwipeRef.current = false;
+        }, 80);
+      }
+    };
+
     updateOffset();
-    window.addEventListener('scroll', handleScroll, { passive: true });
-    window.addEventListener('resize', handleScroll, { passive: true });
+
+    if (!prefersReducedMotion) {
+      window.addEventListener('scroll', scheduleUpdate, { passive: true });
+      window.addEventListener('resize', scheduleUpdate, { passive: true });
+    }
+
+    viewport.addEventListener('touchstart', onTouchStart, { passive: true });
+    viewport.addEventListener('touchmove', onTouchMove, { passive: true });
+    viewport.addEventListener('touchend', onTouchEnd, { passive: true });
+    viewport.addEventListener('touchcancel', onTouchEnd, { passive: true });
 
     return () => {
       cancelAnimationFrame(rafId);
-      window.removeEventListener('scroll', handleScroll);
-      window.removeEventListener('resize', handleScroll);
+      if (!prefersReducedMotion) {
+        window.removeEventListener('scroll', scheduleUpdate);
+        window.removeEventListener('resize', scheduleUpdate);
+      }
+      viewport.removeEventListener('touchstart', onTouchStart);
+      viewport.removeEventListener('touchmove', onTouchMove);
+      viewport.removeEventListener('touchend', onTouchEnd);
+      viewport.removeEventListener('touchcancel', onTouchEnd);
     };
   }, [prefersReducedMotion]);
 
@@ -81,12 +143,13 @@ export function SelectedWorkSection({ onSelectWork }: SelectedWorkSectionProps) 
 
       <div
         ref={viewportRef}
-        className={prefersReducedMotion ? 'overflow-x-auto' : 'overflow-hidden'}
+        className="overflow-hidden"
+        style={{ touchAction: 'pan-y' }}
       >
         <div
           ref={trackRef}
           className="flex items-stretch gap-4 sm:gap-5 w-max px-5 sm:px-8 md:px-10"
-          style={{ willChange: prefersReducedMotion ? undefined : 'transform' }}
+          style={{ willChange: 'transform' }}
         >
           {SELECTED_WORK.map((item, index) => {
             const primaryShot = item.screenshots[0];
@@ -95,16 +158,19 @@ export function SelectedWorkSection({ onSelectWork }: SelectedWorkSectionProps) 
               <button
                 key={item.number}
                 type="button"
-                onClick={() => onSelectWork(index)}
+                onClick={() => {
+                  if (didSwipeRef.current) return;
+                  onSelectWork(index);
+                }}
                 aria-label={`View details for ${item.name}`}
-                className="group w-[310px] sm:w-[410px] md:w-[470px] shrink-0 text-left rounded-2xl bg-[#111113] border border-[#D7E2EA]/15 hover:border-[#D7E2EA]/40 p-5 sm:p-6 flex flex-col justify-between gap-4 transition-colors duration-200 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D7E2EA]"
+                className="group w-[290px] sm:w-[410px] md:w-[470px] shrink-0 text-left rounded-2xl bg-[#111113] border border-[#D7E2EA]/15 hover:border-[#D7E2EA]/40 p-5 sm:p-6 flex flex-col justify-between gap-4 transition-colors duration-200 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D7E2EA] select-none"
               >
                 <div className="flex items-start justify-between gap-4">
                   <div className="min-w-0">
                     <span className="block text-[11px] sm:text-xs uppercase tracking-widest text-[#D7E2EA]/55 font-medium truncate">
                       {item.category} · <span className="tabular-nums">{item.year}</span>
                     </span>
-                    <h3 className="mt-1 text-xl sm:text-2xl font-black uppercase tracking-tight text-[#D7E2EA] leading-tight truncate">
+                    <h3 className="mt-1 text-lg sm:text-2xl font-black uppercase tracking-tight text-[#D7E2EA] leading-tight truncate">
                       {item.name}
                     </h3>
                   </div>

@@ -67,7 +67,7 @@ export function Drawers({ activeDrawer, onClose, onSwitchDrawer }: DrawersProps)
             transition={{ duration: 0.3, ease: [0.16, 1, 0.3, 1] }}
             className={`relative z-10 h-full w-full ${
               activeDrawer.type === 'contact' ? 'max-w-xl' : 'max-w-3xl'
-            } bg-[#0C0C0C] border-l border-[#D7E2EA]/20 text-[#D7E2EA] overflow-y-auto p-6 sm:p-8 md:p-10 flex flex-col`}
+            } bg-[#0C0C0C] border-l border-[#D7E2EA]/20 text-[#D7E2EA] overflow-y-auto overscroll-contain p-5 sm:p-8 md:p-10 flex flex-col`}
           >
             <div className="flex items-center justify-between pb-6 border-b border-[#D7E2EA]/15">
               <span className="text-xs uppercase tracking-widest text-[#D7E2EA]/60 font-medium">
@@ -165,9 +165,15 @@ function ContactDrawerBody({
         body: JSON.stringify({ name, email, message }),
       });
 
-      const data = await res.json();
-      if (!res.ok) {
-        throw new Error(data.error || 'Could not validate message.');
+      let data: { error?: string; referenceId?: string } = {};
+      try {
+        data = await res.json();
+      } catch {
+        // Non-JSON response fallback handled below
+      }
+
+      if (!res.ok || !data.referenceId) {
+        throw new Error(data.error || 'Could not send message. Please try again.');
       }
 
       setReceipt({ referenceId: data.referenceId });
@@ -186,14 +192,14 @@ function ContactDrawerBody({
         </div>
         <div>
           <span className="text-xs uppercase tracking-widest text-[#D7E2EA]/60">
-            Message Validated · {receipt.referenceId}
+            Message Sent · {receipt.referenceId}
           </span>
           <h3 className="hero-heading text-3xl sm:text-4xl font-black uppercase tracking-tight mt-1">
             Thank You, {name}
           </h3>
           <p className="mt-3 text-sm sm:text-base font-light text-[#D7E2EA]/75 leading-relaxed">
-            Your message has been submitted ({receipt.referenceId}). Note: automated email
-            delivery is not enabled on this server yet—for direct replies, please also reach out via{' '}
+            Your message has been sent ({receipt.referenceId}). For urgent follow-ups, you can also
+            reach me directly via{' '}
             <a
               href={`mailto:${PROFILE_LINKS.email}`}
               className="text-[#D7E2EA] underline underline-offset-4"
@@ -471,7 +477,7 @@ function WorkPreviewDrawerBody({
       </div>
 
       <div className="rounded-3xl overflow-hidden border border-[#D7E2EA]/20 bg-[#121215]">
-        <div className="w-full aspect-[21/9] min-h-[180px] sm:min-h-[260px] bg-[#0C0C0C] overflow-hidden">
+        <div className="w-full aspect-[21/9] min-h-[145px] sm:min-h-[260px] bg-[#0C0C0C] overflow-hidden">
           <ResilientImage
             src={activeShot.src}
             alt={activeShot.alt}

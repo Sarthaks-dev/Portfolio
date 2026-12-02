@@ -10,7 +10,7 @@ export function ServicesSection() {
       <FadeIn delay={0} y={40}>
         <h2
           className="text-[#0C0C0C] font-black uppercase text-center leading-none tracking-tight mb-16 sm:mb-20 md:mb-28"
-          style={{ fontSize: 'clamp(3rem, 12vw, 160px)' }}
+          style={{ fontSize: 'clamp(2.35rem, 11vw, 160px)' }}
         >
           Experience
         </h2>

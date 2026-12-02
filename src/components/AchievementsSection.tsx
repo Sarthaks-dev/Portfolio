@@ -11,7 +11,7 @@ export function AchievementsSection() {
         <FadeIn delay={0} y={40}>
           <h2
             className="hero-heading font-black uppercase text-center leading-none tracking-tight mb-14 sm:mb-20 md:mb-24"
-            style={{ fontSize: 'clamp(2.5rem, 10vw, 136px)' }}
+            style={{ fontSize: 'clamp(2.1rem, 9.5vw, 136px)' }}
           >
             Achievements
           </h2>
