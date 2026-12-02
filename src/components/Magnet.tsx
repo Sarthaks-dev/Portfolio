@@ -24,7 +24,11 @@ export function Magnet({
   const [position, setPosition] = useState({ x: 0, y: 0 });
 
   useEffect(() => {
-    if (prefersReducedMotion) {
+    const supportsFinePointer =
+      typeof window !== 'undefined' &&
+      window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+
+    if (prefersReducedMotion || !supportsFinePointer) {
       setIsActive(false);
       setPosition({ x: 0, y: 0 });
       return;

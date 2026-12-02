@@ -1,29 +1,23 @@
 import { useEffect, useState, type FormEvent } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
-import { ArrowUpRight, Check, Copy, Film, Loader2, X } from 'lucide-react';
-import { PRICING_TIERS, PROJECTS, SERVICES } from '../data/portfolio';
+import { ArrowUpRight, Check, Copy, X } from 'lucide-react';
+import { PROFILE_LINKS, PROJECTS, SELECTED_WORK } from '../data/portfolio';
 import { ContactButton } from './Buttons';
 import { ResilientImage } from './ResilientImage';
 
 export type ActiveDrawer =
   | null
-  | { type: 'pricing' }
-  | { type: 'contact'; preselectedService?: string }
-  | { type: 'project'; projectIndex: number };
+  | { type: 'contact'; preselectedTopic?: string }
+  | { type: 'project'; projectIndex: number }
+  | { type: 'work'; workIndex: number };
 
 interface DrawersProps {
   activeDrawer: ActiveDrawer;
   onClose: () => void;
   onSwitchDrawer: (drawer: ActiveDrawer) => void;
-  onAnimateProjectFrame: (imageUrl: string, projectTitle: string) => void;
 }
 
-export function Drawers({
-  activeDrawer,
-  onClose,
-  onSwitchDrawer,
-  onAnimateProjectFrame,
-}: DrawersProps) {
+export function Drawers({ activeDrawer, onClose, onSwitchDrawer }: DrawersProps) {
   useEffect(() => {
     if (!activeDrawer) return;
     const handleKeyDown = (e: KeyboardEvent) => {
@@ -34,6 +28,20 @@ export function Drawers({
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, [activeDrawer, onClose]);
+
+  const drawerLabel =
+    activeDrawer?.type === 'contact'
+      ? 'Contact Sarthak Suman Mishra'
+      : activeDrawer?.type === 'work'
+        ? 'Selected Work Details'
+        : 'Project Case Study';
+
+  const headerTag =
+    activeDrawer?.type === 'contact'
+      ? 'Direct Contact'
+      : activeDrawer?.type === 'work'
+        ? 'Selected Work'
+        : 'Engineering Project';
 
   return (
     <AnimatePresence>
@@ -52,28 +60,18 @@ export function Drawers({
           <motion.aside
             role="dialog"
             aria-modal="true"
-            aria-label={
-              activeDrawer.type === 'pricing'
-                ? 'Pricing & Engagement Tiers'
-                : activeDrawer.type === 'contact'
-                  ? 'Contact Sarthak'
-                  : 'Project Preview'
-            }
+            aria-label={drawerLabel}
             initial={{ x: '100%' }}
             animate={{ x: 0 }}
             exit={{ x: '100%' }}
             transition={{ duration: 0.3, ease: [0.16, 1, 0.3, 1] }}
             className={`relative z-10 h-full w-full ${
-              activeDrawer.type === 'project' ? 'max-w-3xl' : 'max-w-xl'
+              activeDrawer.type === 'contact' ? 'max-w-xl' : 'max-w-3xl'
             } bg-[#0C0C0C] border-l border-[#D7E2EA]/20 text-[#D7E2EA] overflow-y-auto p-6 sm:p-8 md:p-10 flex flex-col`}
           >
             <div className="flex items-center justify-between pb-6 border-b border-[#D7E2EA]/15">
               <span className="text-xs uppercase tracking-widest text-[#D7E2EA]/60 font-medium">
-                {activeDrawer.type === 'pricing'
-                  ? 'Engagement Scopes'
-                  : activeDrawer.type === 'contact'
-                    ? 'Start a Project'
-                    : 'Project Case Study'}
+                {headerTag}
               </span>
               <button
                 type="button"
@@ -85,17 +83,9 @@ export function Drawers({
               </button>
             </div>
 
-            {activeDrawer.type === 'pricing' ? (
-              <PricingDrawerBody
-                onSelectTier={(tierName) =>
-                  onSwitchDrawer({ type: 'contact', preselectedService: tierName })
-                }
-              />
-            ) : null}
-
             {activeDrawer.type === 'contact' ? (
               <ContactDrawerBody
-                preselectedService={activeDrawer.preselectedService}
+                preselectedTopic={activeDrawer.preselectedTopic}
                 onDone={onClose}
               />
             ) : null}
@@ -103,13 +93,24 @@ export function Drawers({
             {activeDrawer.type === 'project' ? (
               <ProjectPreviewDrawerBody
                 projectIndex={activeDrawer.projectIndex}
-                onInquire={(projectName) =>
+                onDiscuss={(projectName) =>
                   onSwitchDrawer({
                     type: 'contact',
-                    preselectedService: `Similar to ${projectName}`,
+                    preselectedTopic: `Regarding ${projectName}`,
                   })
                 }
-                onAnimateFrame={onAnimateProjectFrame}
+              />
+            ) : null}
+
+            {activeDrawer.type === 'work' ? (
+              <WorkPreviewDrawerBody
+                workIndex={activeDrawer.workIndex}
+                onDiscuss={(workName) =>
+                  onSwitchDrawer({
+                    type: 'contact',
+                    preselectedTopic: `Regarding ${workName}`,
+                  })
+                }
               />
             ) : null}
           </motion.aside>
@@ -119,90 +120,30 @@ export function Drawers({
   );
 }
 
-function PricingDrawerBody({ onSelectTier }: { onSelectTier: (tierName: string) => void }) {
-  return (
-    <div className="py-6 flex flex-col gap-6">
-      <div>
-        <h3 className="hero-heading text-3xl sm:text-4xl font-black uppercase tracking-tight">
-          Transparent Pricing
-        </h3>
-        <p className="mt-2 text-sm sm:text-base font-light text-[#D7E2EA]/70 leading-relaxed">
-          Fixed-scope engagements tailored for founders, creative teams, and product launches.
-        </p>
-      </div>
-
-      <div className="flex flex-col gap-4">
-        {PRICING_TIERS.map((tier) => (
-          <div
-            key={tier.number}
-            className="rounded-3xl border border-[#D7E2EA]/20 bg-[#121215] p-5 sm:p-6 flex flex-col gap-4"
-          >
-            <div className="flex items-baseline justify-between gap-4">
-              <div>
-                <span className="text-xs text-[#D7E2EA]/50 font-medium tabular-nums">
-                  {tier.number} · {tier.timeline}
-                </span>
-                <h4 className="text-xl font-semibold uppercase tracking-wide text-[#D7E2EA] mt-0.5">
-                  {tier.name}
-                </h4>
-              </div>
-              <span className="text-2xl sm:text-3xl font-black tabular-nums text-[#D7E2EA]">
-                {tier.price}
-              </span>
-            </div>
-
-            <p className="text-sm font-light text-[#D7E2EA]/70 leading-relaxed">{tier.summary}</p>
-
-            <ul className="flex flex-col gap-2 text-xs sm:text-sm text-[#D7E2EA]/85 border-t border-[#D7E2EA]/10 pt-3.5">
-              {tier.includes.map((item) => (
-                <li key={item} className="flex items-center gap-2">
-                  <Check className="w-3.5 h-3.5 text-[#BBCCD7] shrink-0" />
-                  <span>{item}</span>
-                </li>
-              ))}
-            </ul>
-
-            <button
-              type="button"
-              onClick={() => onSelectTier(tier.name)}
-              className="mt-1 w-full rounded-full border border-[#D7E2EA] py-2.5 px-5 text-xs font-medium uppercase tracking-widest text-[#D7E2EA] hover:bg-[#D7E2EA] hover:text-[#0C0C0C] transition-colors cursor-pointer flex items-center justify-center gap-2"
-            >
-              <span>Book This Scope</span>
-              <ArrowUpRight className="w-4 h-4" />
-            </button>
-          </div>
-        ))}
-      </div>
-    </div>
-  );
-}
-
 function ContactDrawerBody({
-  preselectedService,
+  preselectedTopic,
   onDone,
 }: {
-  preselectedService?: string;
+  preselectedTopic?: string;
   onDone: () => void;
 }) {
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
-  const [service, setService] = useState(preselectedService || SERVICES[0].name);
-  const [budget, setBudget] = useState('$3,000 – $6,000');
-  const [message, setMessage] = useState('');
+  const [message, setMessage] = useState(preselectedTopic ? `${preselectedTopic}: ` : '');
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [receipt, setReceipt] = useState<{ referenceId: string } | null>(null);
   const [copiedEmail, setCopiedEmail] = useState(false);
 
   useEffect(() => {
-    if (preselectedService) {
-      setService(preselectedService);
+    if (preselectedTopic) {
+      setMessage(`${preselectedTopic}\n\n`);
     }
-  }, [preselectedService]);
+  }, [preselectedTopic]);
 
   const handleCopyEmail = async () => {
     try {
-      await navigator.clipboard.writeText('sarthakmshr12@gmail.com');
+      await navigator.clipboard.writeText(PROFILE_LINKS.email);
       setCopiedEmail(true);
       setTimeout(() => setCopiedEmail(false), 2000);
     } catch {
@@ -221,17 +162,17 @@ function ContactDrawerBody({
       const res = await fetch('/api/contact', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ name, email, service, budget, message }),
+        body: JSON.stringify({ name, email, message }),
       });
 
       const data = await res.json();
       if (!res.ok) {
-        throw new Error(data.error || 'Could not send inquiry.');
+        throw new Error(data.error || 'Could not validate message.');
       }
 
       setReceipt({ referenceId: data.referenceId });
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Could not send inquiry.');
+      setError(err instanceof Error ? err.message : 'Could not send message.');
     } finally {
       setSubmitting(false);
     }
@@ -245,14 +186,21 @@ function ContactDrawerBody({
         </div>
         <div>
           <span className="text-xs uppercase tracking-widest text-[#D7E2EA]/60">
-            Inquiry Received · {receipt.referenceId}
+            Message Validated · {receipt.referenceId}
           </span>
           <h3 className="hero-heading text-3xl sm:text-4xl font-black uppercase tracking-tight mt-1">
-            Brief Locked In
+            Thank You, {name}
           </h3>
           <p className="mt-3 text-sm sm:text-base font-light text-[#D7E2EA]/75 leading-relaxed">
-            Thanks, {name}. Sarthak will review your {service} scope and follow up at {email}{' '}
-            within 24 hours.
+            Your message has been submitted ({receipt.referenceId}). Note: automated email
+            delivery is not enabled on this server yet—for direct replies, please also reach out via{' '}
+            <a
+              href={`mailto:${PROFILE_LINKS.email}`}
+              className="text-[#D7E2EA] underline underline-offset-4"
+            >
+              {PROFILE_LINKS.email}
+            </a>
+            .
           </p>
         </div>
         <button
@@ -268,24 +216,45 @@ function ContactDrawerBody({
 
   return (
     <div className="py-6 flex flex-col gap-6">
-      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
-        <div>
-          <h3 className="hero-heading text-3xl sm:text-4xl font-black uppercase tracking-tight">
-            Let&rsquo;s Build
-          </h3>
-          <p className="mt-1.5 text-sm font-light text-[#D7E2EA]/70">
-            Share your timeline and vision for 3D, motion, or web design.
-          </p>
-        </div>
+      <div>
+        <h3 className="hero-heading text-3xl sm:text-4xl font-black uppercase tracking-tight">
+          Let&rsquo;s Connect
+        </h3>
+        <p className="mt-2 text-sm font-light text-[#D7E2EA]/70 leading-relaxed">
+          Open to software engineering internships, AI/ML collaborations, and full-stack product
+          opportunities.
+        </p>
 
-        <button
-          type="button"
-          onClick={handleCopyEmail}
-          className="inline-flex items-center gap-1.5 text-xs text-[#D7E2EA]/75 hover:text-white border border-[#D7E2EA]/20 rounded-full px-3.5 py-1.5 cursor-pointer self-start shrink-0"
-        >
-          {copiedEmail ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
-          <span>{copiedEmail ? 'Email Copied' : 'sarthakmshr12@gmail.com'}</span>
-        </button>
+        <div className="mt-4 flex flex-wrap items-center gap-2.5">
+          <button
+            type="button"
+            onClick={handleCopyEmail}
+            className="inline-flex items-center gap-1.5 text-xs text-[#D7E2EA]/85 hover:text-white border border-[#D7E2EA]/25 rounded-full px-3.5 py-1.5 cursor-pointer"
+          >
+            {copiedEmail ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
+            <span>{copiedEmail ? 'Email Copied' : PROFILE_LINKS.email}</span>
+          </button>
+
+          <a
+            href={PROFILE_LINKS.linkedin}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex items-center gap-1 text-xs text-[#D7E2EA]/85 hover:text-white border border-[#D7E2EA]/25 rounded-full px-3.5 py-1.5"
+          >
+            <span>LinkedIn</span>
+            <ArrowUpRight className="w-3.5 h-3.5" />
+          </a>
+
+          <a
+            href={PROFILE_LINKS.github}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex items-center gap-1 text-xs text-[#D7E2EA]/85 hover:text-white border border-[#D7E2EA]/25 rounded-full px-3.5 py-1.5"
+          >
+            <span>GitHub</span>
+            <ArrowUpRight className="w-3.5 h-3.5" />
+          </a>
+        </div>
       </div>
 
       <form onSubmit={handleSubmit} className="flex flex-col gap-4">
@@ -294,7 +263,7 @@ function ContactDrawerBody({
             htmlFor="contact-name"
             className="block text-xs uppercase tracking-widest text-[#D7E2EA]/60 mb-1.5"
           >
-            Your Name
+            Name
           </label>
           <input
             id="contact-name"
@@ -302,7 +271,7 @@ function ContactDrawerBody({
             required
             value={name}
             onChange={(e) => setName(e.target.value)}
-            placeholder="Alex Rivera"
+            placeholder="Your name"
             className="w-full rounded-2xl border border-[#D7E2EA]/20 bg-[#121215] px-4 py-3 text-sm text-[#D7E2EA] placeholder:text-[#D7E2EA]/35 focus:border-[#D7E2EA] focus:outline-none"
           />
         </div>
@@ -312,7 +281,7 @@ function ContactDrawerBody({
             htmlFor="contact-email"
             className="block text-xs uppercase tracking-widest text-[#D7E2EA]/60 mb-1.5"
           >
-            Email Address
+            Email
           </label>
           <input
             id="contact-email"
@@ -320,77 +289,25 @@ function ContactDrawerBody({
             required
             value={email}
             onChange={(e) => setEmail(e.target.value)}
-            placeholder="alex@studio.co"
+            placeholder="you@example.com"
             className="w-full rounded-2xl border border-[#D7E2EA]/20 bg-[#121215] px-4 py-3 text-sm text-[#D7E2EA] placeholder:text-[#D7E2EA]/35 focus:border-[#D7E2EA] focus:outline-none"
           />
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-          <div>
-            <label
-              htmlFor="contact-service"
-              className="block text-xs uppercase tracking-widest text-[#D7E2EA]/60 mb-1.5"
-            >
-              Scope / Service
-            </label>
-            <select
-              id="contact-service"
-              value={service}
-              onChange={(e) => setService(e.target.value)}
-              className="w-full rounded-2xl border border-[#D7E2EA]/20 bg-[#121215] px-4 py-3 text-sm text-[#D7E2EA] focus:border-[#D7E2EA] focus:outline-none"
-            >
-              {SERVICES.map((s) => (
-                <option key={s.number} value={s.name}>
-                  {s.name}
-                </option>
-              ))}
-              {PRICING_TIERS.map((t) => (
-                <option key={t.number} value={t.name}>
-                  {t.name} ({t.price})
-                </option>
-              ))}
-              {preselectedService &&
-              !SERVICES.some((s) => s.name === preselectedService) &&
-              !PRICING_TIERS.some((t) => t.name === preselectedService) ? (
-                <option value={preselectedService}>{preselectedService}</option>
-              ) : null}
-            </select>
-          </div>
-
-          <div>
-            <label
-              htmlFor="contact-budget"
-              className="block text-xs uppercase tracking-widest text-[#D7E2EA]/60 mb-1.5"
-            >
-              Estimated Budget
-            </label>
-            <select
-              id="contact-budget"
-              value={budget}
-              onChange={(e) => setBudget(e.target.value)}
-              className="w-full rounded-2xl border border-[#D7E2EA]/20 bg-[#121215] px-4 py-3 text-sm text-[#D7E2EA] focus:border-[#D7E2EA] focus:outline-none"
-            >
-              <option value="$1,500 – $3,000">$1,500 – $3,000</option>
-              <option value="$3,000 – $6,000">$3,000 – $6,000</option>
-              <option value="$6,000 – $12,000+">$6,000 – $12,000+</option>
-            </select>
-          </div>
-        </div>
-
         <div>
           <label
-            htmlFor="contact-brief"
+            htmlFor="contact-message"
             className="block text-xs uppercase tracking-widest text-[#D7E2EA]/60 mb-1.5"
           >
-            Project Brief
+            Message
           </label>
           <textarea
-            id="contact-brief"
-            rows={4}
+            id="contact-message"
+            rows={5}
             required
             value={message}
             onChange={(e) => setMessage(e.target.value)}
-            placeholder="Tell me about the product, desired 3D style, deliverables, and launch window..."
+            placeholder="Share what you're building or how we can collaborate..."
             className="w-full rounded-2xl border border-[#D7E2EA]/20 bg-[#121215] px-4 py-3 text-sm text-[#D7E2EA] placeholder:text-[#D7E2EA]/35 focus:border-[#D7E2EA] focus:outline-none resize-none"
           />
         </div>
@@ -405,7 +322,7 @@ function ContactDrawerBody({
           <ContactButton
             type="submit"
             disabled={submitting}
-            label={submitting ? 'Sending...' : 'Send Project Brief'}
+            label={submitting ? 'Sending...' : 'Send Message'}
             className="w-full flex items-center justify-center gap-2"
           />
         </div>
@@ -416,32 +333,12 @@ function ContactDrawerBody({
 
 function ProjectPreviewDrawerBody({
   projectIndex,
-  onInquire,
-  onAnimateFrame,
+  onDiscuss,
 }: {
   projectIndex: number;
-  onInquire: (projectName: string) => void;
-  onAnimateFrame: (imageUrl: string, projectTitle: string) => void;
+  onDiscuss: (projectName: string) => void;
 }) {
   const project = PROJECTS[projectIndex] ?? PROJECTS[0];
-  const allFrames = [project.col2Image, project.col1Images[0], project.col1Images[1]];
-  const [selectedFrame, setSelectedFrame] = useState(0);
-  const [loadingMotionHandoff, setLoadingMotionHandoff] = useState(false);
-
-  useEffect(() => {
-    setSelectedFrame(0);
-  }, [projectIndex]);
-
-  const activeImageUrl = allFrames[selectedFrame] ?? project.col2Image;
-
-  const handleAnimateCurrentFrame = async () => {
-    setLoadingMotionHandoff(true);
-    try {
-      await onAnimateFrame(activeImageUrl, project.name);
-    } finally {
-      setLoadingMotionHandoff(false);
-    }
-  };
 
   return (
     <div className="py-6 flex flex-col gap-6">
@@ -453,84 +350,244 @@ function ProjectPreviewDrawerBody({
           <span aria-hidden="true">·</span>
           <span className="tabular-nums">{project.year}</span>
         </div>
-        <h3 className="hero-heading text-3xl sm:text-5xl font-black uppercase tracking-tight mt-1">
+        <h3 className="hero-heading text-2xl sm:text-4xl font-black uppercase tracking-tight mt-1">
           {project.name}
         </h3>
-        <p className="mt-3 text-sm sm:text-base font-light text-[#D7E2EA]/75 leading-relaxed">
+        <p className="mt-3 text-sm sm:text-base font-light text-[#D7E2EA]/80 leading-relaxed">
           {project.summary}
         </p>
       </div>
 
-      <div className="rounded-3xl overflow-hidden border border-[#D7E2EA]/20 bg-[#121215]">
-        <ResilientImage
-          src={activeImageUrl}
-          alt={`${project.name} render frame ${selectedFrame + 1}`}
-          fallbackTitle={project.name}
-          className="w-full h-[280px] sm:h-[380px] object-cover"
-          containerClassName="w-full h-[280px] sm:h-[380px]"
+      {project.metrics && project.metrics.length > 0 ? (
+        <div className="grid grid-cols-2 gap-4">
+          {project.metrics.map((metric) => (
+            <div key={metric.label} className="rounded-2xl border border-[#D7E2EA]/15 bg-[#121215] p-4">
+              <span className="block text-xs uppercase tracking-widest text-[#D7E2EA]/55">
+                {metric.label}
+              </span>
+              <span className="block text-2xl sm:text-3xl font-black tabular-nums text-[#D7E2EA] mt-1">
+                {metric.value}
+              </span>
+            </div>
+          ))}
+        </div>
+      ) : null}
+
+      <div className="rounded-2xl border border-[#D7E2EA]/15 bg-[#121215] p-5">
+        <span className="block text-xs uppercase tracking-widest text-[#D7E2EA]/50 mb-2.5">
+          Technologies
+        </span>
+        <p className="text-sm font-medium uppercase tracking-wider text-[#D7E2EA]/85 leading-relaxed">
+          {project.technologies.join(' · ')}
+        </p>
+      </div>
+
+      <div className="border-y border-[#D7E2EA]/15 py-5">
+        <span className="block text-xs uppercase tracking-widest text-[#D7E2EA]/50 mb-3">
+          Verified Implementation
+        </span>
+        <ul className="space-y-2 text-sm text-[#D7E2EA]/85 leading-relaxed font-light">
+          {project.implementation.map((item) => (
+            <li key={item} className="flex items-start gap-2.5">
+              <span className="text-[#BBCCD7] shrink-0" aria-hidden="true">
+                —
+              </span>
+              <span>{item}</span>
+            </li>
+          ))}
+        </ul>
+      </div>
+
+      {project.githubUrl || project.demoUrl ? (
+        <div className="flex flex-wrap items-center gap-3">
+          {project.githubUrl ? (
+            <a
+              href={project.githubUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="rounded-full border border-[#D7E2EA]/30 px-6 py-2.5 text-xs uppercase tracking-widest font-medium text-[#D7E2EA] hover:bg-[#D7E2EA]/10 transition-colors inline-flex items-center gap-1.5"
+            >
+              <span>View on GitHub</span>
+              <ArrowUpRight className="w-4 h-4" />
+            </a>
+          ) : null}
+          {project.demoUrl ? (
+            <a
+              href={project.demoUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="rounded-full border border-[#D7E2EA]/30 px-6 py-2.5 text-xs uppercase tracking-widest font-medium text-[#D7E2EA] hover:bg-[#D7E2EA]/10 transition-colors inline-flex items-center gap-1.5"
+            >
+              <span>Live Demo</span>
+              <ArrowUpRight className="w-4 h-4" />
+            </a>
+          ) : null}
+        </div>
+      ) : null}
+
+      <div className="pt-1">
+        <ContactButton
+          label="Discuss This Project"
+          onClick={() => onDiscuss(project.name)}
+          className="w-full text-center"
         />
       </div>
+    </div>
+  );
+}
 
-      <div className="grid grid-cols-3 gap-3">
-        {allFrames.map((frameUrl, idx) => (
-          <button
-            key={frameUrl}
-            type="button"
-            onClick={() => setSelectedFrame(idx)}
-            className={`rounded-2xl overflow-hidden border-2 transition-all cursor-pointer ${
-              selectedFrame === idx
-                ? 'border-[#D7E2EA] opacity-100'
-                : 'border-transparent opacity-55 hover:opacity-85'
-            }`}
-          >
-            <ResilientImage
-              src={frameUrl}
-              alt={`${project.name} thumbnail ${idx + 1}`}
-              className="w-full h-20 sm:h-24 object-cover"
-              containerClassName="w-full h-20 sm:h-24"
-            />
-          </button>
-        ))}
+function WorkPreviewDrawerBody({
+  workIndex,
+  onDiscuss,
+}: {
+  workIndex: number;
+  onDiscuss: (workName: string) => void;
+}) {
+  const work = SELECTED_WORK[workIndex] ?? SELECTED_WORK[0];
+  const [selectedShotIndex, setSelectedShotIndex] = useState(0);
+
+  useEffect(() => {
+    setSelectedShotIndex(0);
+  }, [workIndex]);
+
+  const activeShot = work.screenshots[selectedShotIndex] ?? work.screenshots[0];
+
+  return (
+    <div className="py-6 flex flex-col gap-6">
+      <div>
+        <div className="flex items-center gap-2 text-xs uppercase tracking-widest text-[#D7E2EA]/60">
+          <span className="tabular-nums">{work.number}</span>
+          <span aria-hidden="true">·</span>
+          <span>{work.category}</span>
+          <span aria-hidden="true">·</span>
+          <span className="tabular-nums">{work.year}</span>
+        </div>
+        <h3 className="hero-heading text-2xl sm:text-4xl font-black uppercase tracking-tight mt-1">
+          {work.name}
+        </h3>
+        <p className="mt-3 text-sm sm:text-base font-light text-[#D7E2EA]/80 leading-relaxed">
+          {work.description}
+        </p>
       </div>
 
-      <div className="grid grid-cols-1 sm:grid-cols-2 gap-6 border-y border-[#D7E2EA]/15 py-5">
-        <div>
-          <span className="block text-xs uppercase tracking-widest text-[#D7E2EA]/50 mb-2">
-            Deliverables
+      <div className="rounded-3xl overflow-hidden border border-[#D7E2EA]/20 bg-[#121215]">
+        <div className="w-full aspect-[21/9] min-h-[180px] sm:min-h-[260px] bg-[#0C0C0C] overflow-hidden">
+          <ResilientImage
+            src={activeShot.src}
+            alt={activeShot.alt}
+            fallbackTitle={activeShot.caption}
+            className="w-full h-full object-cover object-top"
+            containerClassName="w-full h-full"
+          />
+        </div>
+        <div className="px-5 py-4 border-t border-[#D7E2EA]/10 flex flex-col gap-1">
+          <div className="flex items-center justify-between gap-3 text-[11px] uppercase tracking-widest text-[#D7E2EA]/55">
+            <span>{activeShot.label}</span>
+            {work.screenshots.length > 1 ? (
+              <span className="tabular-nums">
+                {selectedShotIndex + 1} / {work.screenshots.length}
+              </span>
+            ) : null}
+          </div>
+          <p className="text-sm sm:text-base font-semibold uppercase tracking-wide text-[#D7E2EA]">
+            {activeShot.caption}
+          </p>
+          <p className="text-xs sm:text-sm font-light text-[#D7E2EA]/70 leading-relaxed">
+            {activeShot.detail}
+          </p>
+        </div>
+      </div>
+
+      {work.screenshots.length > 1 ? (
+        <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
+          {work.screenshots.map((shot, idx) => (
+            <button
+              key={shot.src}
+              type="button"
+              onClick={() => setSelectedShotIndex(idx)}
+              className={`rounded-2xl border-2 overflow-hidden text-left transition-all cursor-pointer bg-[#121215] ${
+                selectedShotIndex === idx
+                  ? 'border-[#D7E2EA] opacity-100'
+                  : 'border-[#D7E2EA]/15 opacity-65 hover:opacity-95'
+              }`}
+            >
+              <div className="w-full aspect-[21/9] bg-[#0C0C0C] overflow-hidden">
+                <ResilientImage
+                  src={shot.src}
+                  alt={shot.alt}
+                  fallbackTitle={shot.label}
+                  loading="lazy"
+                  className="w-full h-full object-cover object-top"
+                  containerClassName="w-full h-full"
+                />
+              </div>
+              <span className="block px-3 py-2 text-[11px] uppercase tracking-wider text-[#D7E2EA] font-medium truncate">
+                {shot.label}
+              </span>
+            </button>
+          ))}
+        </div>
+      ) : null}
+
+      <div className="rounded-2xl border border-[#D7E2EA]/15 bg-[#121215] p-5">
+        <span className="block text-xs uppercase tracking-widest text-[#D7E2EA]/50 mb-2">
+          Technology Stack
+        </span>
+        <p className="text-sm font-medium uppercase tracking-wider text-[#D7E2EA]/85 leading-relaxed">
+          {work.technologies.join(' · ')}
+        </p>
+      </div>
+
+      {work.highlights.length > 0 ? (
+        <div className="border-y border-[#D7E2EA]/15 py-5">
+          <span className="block text-xs uppercase tracking-widest text-[#D7E2EA]/50 mb-3">
+            Workflow &amp; Architecture
           </span>
-          <ul className="flex flex-col gap-1.5 text-sm text-[#D7E2EA]/85">
-            {project.deliverables.map((item) => (
-              <li key={item}>{item}</li>
+          <ul className="space-y-2 text-sm text-[#D7E2EA]/85 leading-relaxed font-light">
+            {work.highlights.map((highlight) => (
+              <li key={highlight} className="flex items-start gap-2.5">
+                <span className="text-[#BBCCD7] shrink-0" aria-hidden="true">
+                  —
+                </span>
+                <span>{highlight}</span>
+              </li>
             ))}
           </ul>
         </div>
-        <div>
-          <span className="block text-xs uppercase tracking-widest text-[#D7E2EA]/50 mb-2">
-            Pipeline & Stack
-          </span>
-          <p className="text-sm text-[#D7E2EA]/85">{project.tools.join(' · ')}</p>
+      ) : null}
+
+      {work.liveUrl || work.githubUrl ? (
+        <div className="flex flex-wrap items-center gap-3">
+          {work.liveUrl ? (
+            <a
+              href={work.liveUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="rounded-full border border-[#D7E2EA]/30 px-6 py-2.5 text-xs uppercase tracking-widest font-medium text-[#D7E2EA] hover:bg-[#D7E2EA]/10 transition-colors inline-flex items-center gap-1.5"
+            >
+              <span>Open Live Site</span>
+              <ArrowUpRight className="w-4 h-4" />
+            </a>
+          ) : null}
+          {work.githubUrl ? (
+            <a
+              href={work.githubUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="rounded-full border border-[#D7E2EA]/30 px-6 py-2.5 text-xs uppercase tracking-widest font-medium text-[#D7E2EA] hover:bg-[#D7E2EA]/10 transition-colors inline-flex items-center gap-1.5"
+            >
+              <span>View on GitHub</span>
+              <ArrowUpRight className="w-4 h-4" />
+            </a>
+          ) : null}
         </div>
-      </div>
+      ) : null}
 
-      <div className="flex flex-col sm:flex-row gap-3 pt-1">
-        <button
-          type="button"
-          onClick={handleAnimateCurrentFrame}
-          disabled={loadingMotionHandoff}
-          className="flex-1 rounded-full border border-[#D7E2EA]/40 py-3.5 px-6 text-xs font-medium uppercase tracking-widest text-[#D7E2EA] hover:bg-[#D7E2EA]/10 transition-colors cursor-pointer flex items-center justify-center gap-2 disabled:opacity-50"
-        >
-          {loadingMotionHandoff ? (
-            <Loader2 className="w-4 h-4 animate-spin" />
-          ) : (
-            <Film className="w-4 h-4" />
-          )}
-          <span>Animate Frame in AI Studio</span>
-        </button>
-
+      <div className="pt-1">
         <ContactButton
-          label="Commission Similar"
-          onClick={() => onInquire(project.name)}
-          className="flex-1 text-center"
+          label="Discuss Similar Work"
+          onClick={() => onDiscuss(work.name)}
+          className="w-full text-center"
         />
       </div>
     </div>

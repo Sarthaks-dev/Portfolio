@@ -1,4 +1,4 @@
-import { ABOUT_DECORATIONS } from '../data/portfolio';
+import { ABOUT_DECORATIONS, EDUCATION } from '../data/portfolio';
 import { AnimatedText } from './AnimatedText';
 import { ContactButton } from './Buttons';
 import { FadeIn } from './FadeIn';
@@ -9,7 +9,7 @@ interface AboutSectionProps {
 }
 
 const ABOUT_COPY =
-  "With more than five years of experience in design, i focus on branding, web design, and user experience, i truly enjoy working with businesses that aim to stand out and present their best image. Let's build something incredible together!";
+  "I'm Sarthak Suman Mishra, a Computer Science undergraduate at KIIT University pursuing a B.Tech in CSE. I build practical software, web applications, machine learning models, and IoT systems using Python, C++, JavaScript, React, Firebase, and SQL.";
 
 export function AboutSection({ onOpenContact }: AboutSectionProps) {
   return (
@@ -21,7 +21,7 @@ export function AboutSection({ onOpenContact }: AboutSectionProps) {
         <FadeIn delay={0.1} x={-80} y={0} duration={0.9}>
           <ResilientImage
             src={ABOUT_DECORATIONS.topLeft}
-            alt="3D moon sculpture"
+            alt="Decorative 3D geometric accent"
             className="w-[120px] sm:w-[160px] md:w-[210px] h-auto object-contain"
             containerClassName="w-[120px] sm:w-[160px] md:w-[210px] aspect-square rounded-3xl opacity-40"
           />
@@ -32,7 +32,7 @@ export function AboutSection({ onOpenContact }: AboutSectionProps) {
         <FadeIn delay={0.25} x={-80} y={0} duration={0.9}>
           <ResilientImage
             src={ABOUT_DECORATIONS.bottomLeft}
-            alt="3D abstract prism"
+            alt="Decorative 3D prism accent"
             className="w-[100px] sm:w-[140px] md:w-[180px] h-auto object-contain"
             containerClassName="w-[100px] sm:w-[140px] md:w-[180px] aspect-square rounded-3xl opacity-40"
           />
@@ -43,7 +43,7 @@ export function AboutSection({ onOpenContact }: AboutSectionProps) {
         <FadeIn delay={0.15} x={80} y={0} duration={0.9}>
           <ResilientImage
             src={ABOUT_DECORATIONS.topRight}
-            alt="3D modular block"
+            alt="Decorative 3D modular accent"
             className="w-[120px] sm:w-[160px] md:w-[210px] h-auto object-contain"
             containerClassName="w-[120px] sm:w-[160px] md:w-[210px] aspect-square rounded-3xl opacity-40"
           />
@@ -54,7 +54,7 @@ export function AboutSection({ onOpenContact }: AboutSectionProps) {
         <FadeIn delay={0.3} x={80} y={0} duration={0.9}>
           <ResilientImage
             src={ABOUT_DECORATIONS.bottomRight}
-            alt="3D geometric composition"
+            alt="Decorative 3D composition accent"
             className="w-[130px] sm:w-[170px] md:w-[220px] h-auto object-contain"
             containerClassName="w-[130px] sm:w-[170px] md:w-[220px] aspect-square rounded-3xl opacity-40"
           />
@@ -74,12 +74,23 @@ export function AboutSection({ onOpenContact }: AboutSectionProps) {
 
           <AnimatedText
             text={ABOUT_COPY}
-            className="text-[#D7E2EA] font-medium text-center leading-relaxed max-w-[560px]"
+            className="text-[#D7E2EA] font-medium text-center leading-relaxed max-w-[580px]"
             style={{ fontSize: 'clamp(1rem, 2vw, 1.35rem)' }}
           />
+
+          <FadeIn delay={0.15} y={16}>
+            <div className="text-center text-xs sm:text-sm uppercase tracking-widest text-[#D7E2EA]/65 font-medium max-w-2xl leading-relaxed flex flex-col items-center gap-1">
+              <span>{EDUCATION.degree}</span>
+              <span>
+                {EDUCATION.institution}
+                <span aria-hidden="true"> · </span>
+                <span className="tabular-nums">{EDUCATION.period}</span>
+              </span>
+            </div>
+          </FadeIn>
         </div>
 
-        <div className="mt-16 sm:mt-20 md:mt-24">
+        <div className="mt-12 sm:mt-16 md:mt-20">
           <ContactButton onClick={onOpenContact} />
         </div>
       </div>

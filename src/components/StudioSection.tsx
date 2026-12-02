@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type ChangeEvent, type DragEvent } from 'react';
+import { useRef, useState, type ChangeEvent, type DragEvent } from 'react';
 import {
   AlertCircle,
   ArrowRight,
@@ -16,17 +16,6 @@ type StudioTab = 'image' | 'video';
 type ImageSizeOption = '1K' | '2K' | '4K';
 type ImageAspectOption = '1:1' | '16:9' | '9:16' | '4:3' | '3:4';
 type VideoAspectOption = '16:9' | '9:16';
-
-export interface StudioVideoSeed {
-  dataUrl: string;
-  fileName: string;
-  defaultPrompt?: string;
-}
-
-interface StudioSectionProps {
-  externalVideoSeed: StudioVideoSeed | null;
-  onClearExternalSeed: () => void;
-}
 
 interface GeneratedImageResult {
   id: string;
@@ -46,24 +35,20 @@ interface GeneratedVideoResult {
 }
 
 const IMAGE_PRESETS = [
-  'Sculptural brushed titanium monolith floating over dark obsidian water, dramatic studio rim light, Octane 3D render',
-  'Iridescent frosted glass abstract torus knot on matte charcoal plinth, soft volumetric caustics, architectural 3D art',
-  'Minimalist futuristic audio hardware prototype with anodized aluminum dials and warm amber glow, macro product studio shot',
+  'Minimalist hardware enclosure with dark anodized aluminum finish, crisp studio lighting',
+  'Clean isometric architectural data center module on matte dark background',
+  'Abstract geometric glass prism refracting soft steel-blue light on charcoal surface',
 ];
 
 const MOTION_PRESETS = [
-  'Slow orbital camera push-in with subtle volumetric light sweep across metallic surfaces, smooth 24fps cinema motion',
-  'Gentle atmospheric particle drift with soft parallax camera tilt and natural reflection shimmer',
-  'Dramatic dolly zoom out revealing the surrounding dark architectural environment with crisp rim highlights',
+  'Slow orbital camera push-in with subtle ambient lighting sweep',
+  'Gentle parallax camera tilt with soft atmospheric depth',
+  'Smooth dolly zoom out revealing surrounding studio framing',
 ];
 
-export function StudioSection({
-  externalVideoSeed,
-  onClearExternalSeed,
-}: StudioSectionProps) {
+export function StudioSection() {
   const [activeTab, setActiveTab] = useState<StudioTab>('image');
 
-  // Image generation state
   const [imagePrompt, setImagePrompt] = useState(IMAGE_PRESETS[0]);
   const [imageSize, setImageSize] = useState<ImageSizeOption>('1K');
   const [imageAspect, setImageAspect] = useState<ImageAspectOption>('16:9');
@@ -71,7 +56,6 @@ export function StudioSection({
   const [imageError, setImageError] = useState<string | null>(null);
   const [generatedImages, setGeneratedImages] = useState<GeneratedImageResult[]>([]);
 
-  // Video animation state
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [isDragging, setIsDragging] = useState(false);
   const [uploadedPreviewUrl, setUploadedPreviewUrl] = useState<string | null>(null);
@@ -82,22 +66,6 @@ export function StudioSection({
   const [isAnimatingVideo, setIsAnimatingVideo] = useState(false);
   const [videoError, setVideoError] = useState<string | null>(null);
   const [generatedVideos, setGeneratedVideos] = useState<GeneratedVideoResult[]>([]);
-
-  useEffect(() => {
-    if (!externalVideoSeed) return;
-    setActiveTab('video');
-    setUploadedPreviewUrl(externalVideoSeed.dataUrl);
-    setUploadedFileName(externalVideoSeed.fileName);
-    const mimeMatch = externalVideoSeed.dataUrl.match(/^data:([^;]+);base64,/);
-    if (mimeMatch) {
-      setUploadedMimeType(mimeMatch[1]);
-    }
-    if (externalVideoSeed.defaultPrompt) {
-      setMotionPrompt(externalVideoSeed.defaultPrompt);
-    }
-    setVideoError(null);
-    onClearExternalSeed();
-  }, [externalVideoSeed, onClearExternalSeed]);
 
   const handleGenerateImage = async () => {
     if (!imagePrompt.trim() || isGeneratingImage) return;
@@ -178,7 +146,7 @@ export function StudioSection({
 
   const handleSendImageToVideoLab = (img: GeneratedImageResult) => {
     setUploadedPreviewUrl(img.imageUrl);
-    setUploadedFileName(`studio-render-${img.imageSize.toLowerCase()}.png`);
+    setUploadedFileName(`lab-render-${img.imageSize.toLowerCase()}.png`);
     const mimeMatch = img.imageUrl.match(/^data:([^;]+);base64,/);
     setUploadedMimeType(mimeMatch?.[1] || 'image/png');
     if (img.aspectRatio === '9:16') {
@@ -231,7 +199,7 @@ export function StudioSection({
 
   return (
     <section
-      id="studio"
+      id="ai-lab"
       className="bg-[#0C0C0C] border-t border-[#D7E2EA]/15 px-5 sm:px-8 md:px-10 py-20 sm:py-24 md:py-32 relative z-10"
     >
       <div className="max-w-6xl mx-auto">
@@ -241,11 +209,11 @@ export function StudioSection({
               className="hero-heading font-black uppercase leading-none tracking-tight"
               style={{ fontSize: 'clamp(3rem, 11vw, 140px)' }}
             >
-              AI Studio
+              AI Lab
             </h2>
             <p className="mt-4 text-[#D7E2EA]/70 font-light max-w-xl text-sm sm:text-base md:text-lg leading-relaxed">
-              Prototype 3D-inspired concepts in up to 4K resolution, then animate any still frame
-              into cinematic motion directly inside the studio.
+              Experimental generative media workspace powered by Gemini image and image-to-video
+              APIs.
             </p>
           </div>
         </FadeIn>
@@ -253,7 +221,7 @@ export function StudioSection({
         <div className="flex justify-center mb-10">
           <div
             role="tablist"
-            aria-label="AI Studio mode"
+            aria-label="AI Lab mode"
             className="inline-flex items-center gap-1 p-1.5 rounded-full border border-[#D7E2EA]/20 bg-[#141414]"
           >
             <button
@@ -268,7 +236,7 @@ export function StudioSection({
               }`}
             >
               <ImageIcon className="w-4 h-4" />
-              <span>Image Studio</span>
+              <span>Image Lab</span>
             </button>
             <button
               type="button"
@@ -303,7 +271,7 @@ export function StudioSection({
                     rows={4}
                     value={imagePrompt}
                     onChange={(e) => setImagePrompt(e.target.value)}
-                    placeholder="Describe your 3D object, material lighting, camera lens, and mood..."
+                    placeholder="Describe your concept, lighting, framing, and mood..."
                     className="w-full rounded-2xl border border-[#D7E2EA]/20 bg-[#0C0C0C] px-4 py-3 text-sm sm:text-base text-[#D7E2EA] placeholder:text-[#D7E2EA]/35 focus:border-[#D7E2EA] focus:outline-none resize-none"
                   />
                   <div className="mt-2.5 flex flex-wrap gap-2">
@@ -412,8 +380,8 @@ export function StudioSection({
                       Ready for 1K, 2K, or 4K Generation
                     </p>
                     <p className="mt-1.5 text-xs sm:text-sm text-[#D7E2EA]/45 max-w-sm">
-                      Configure your prompt, resolution, and framing on the left to render a studio
-                      concept.
+                      Configure your prompt, resolution, and aspect ratio on the left to generate an
+                      image.
                     </p>
                   </div>
                 ) : (
@@ -444,7 +412,7 @@ export function StudioSection({
                           <div className="flex items-center gap-2.5 shrink-0">
                             <a
                               href={img.imageUrl}
-                              download={`sarthak-studio-${img.imageSize.toLowerCase()}.png`}
+                              download={`sarthak-lab-${img.imageSize.toLowerCase()}.png`}
                               className="inline-flex items-center gap-1.5 rounded-full border border-[#D7E2EA]/30 px-4 py-2 text-xs font-medium uppercase tracking-wider text-[#D7E2EA] hover:bg-[#D7E2EA]/10 transition-colors whitespace-nowrap"
                             >
                               <Download className="w-3.5 h-3.5" />
@@ -703,7 +671,7 @@ export function StudioSection({
                           </div>
                           <a
                             href={vid.videoUrl}
-                            download={`sarthak-motion-${vid.aspectRatio.replace(':', 'x')}.mp4`}
+                            download={`sarthak-lab-${vid.aspectRatio.replace(':', 'x')}.mp4`}
                             className="inline-flex items-center gap-1.5 rounded-full border border-[#D7E2EA]/30 px-4 py-2 text-xs font-medium uppercase tracking-wider text-[#D7E2EA] hover:bg-[#D7E2EA]/10 transition-colors shrink-0 whitespace-nowrap"
                           >
                             <Download className="w-3.5 h-3.5" />

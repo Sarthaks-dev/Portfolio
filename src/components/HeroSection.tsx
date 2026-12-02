@@ -5,11 +5,10 @@ import { Magnet } from './Magnet';
 import { ResilientImage } from './ResilientImage';
 
 interface HeroSectionProps {
-  onOpenPricing: () => void;
   onOpenContact: () => void;
 }
 
-export function HeroSection({ onOpenPricing, onOpenContact }: HeroSectionProps) {
+export function HeroSection({ onOpenContact }: HeroSectionProps) {
   const scrollToSection = (id: string) => {
     const el = document.getElementById(id);
     if (el) {
@@ -25,33 +24,40 @@ export function HeroSection({ onOpenPricing, onOpenContact }: HeroSectionProps) 
       <FadeIn as="header" delay={0} y={-20} className="relative z-30">
         <nav
           aria-label="Primary navigation"
-          className="flex items-center justify-between px-6 md:px-10 pt-6 md:pt-8"
+          className="flex items-center justify-between px-4 sm:px-6 md:px-10 pt-6 md:pt-8 gap-2"
         >
           <button
             type="button"
             onClick={() => scrollToSection('about')}
-            className="text-[#D7E2EA] font-medium uppercase tracking-wider text-sm md:text-lg lg:text-[1.4rem] hover:opacity-70 transition-opacity duration-200 whitespace-nowrap shrink-0 cursor-pointer"
+            className="text-[#D7E2EA] font-medium uppercase tracking-wider text-xs sm:text-sm md:text-lg lg:text-[1.4rem] hover:opacity-70 transition-opacity duration-200 whitespace-nowrap shrink-0 cursor-pointer"
           >
             About
           </button>
           <button
             type="button"
-            onClick={onOpenPricing}
-            className="text-[#D7E2EA] font-medium uppercase tracking-wider text-sm md:text-lg lg:text-[1.4rem] hover:opacity-70 transition-opacity duration-200 whitespace-nowrap shrink-0 cursor-pointer"
+            onClick={() => scrollToSection('experience')}
+            className="text-[#D7E2EA] font-medium uppercase tracking-wider text-xs sm:text-sm md:text-lg lg:text-[1.4rem] hover:opacity-70 transition-opacity duration-200 whitespace-nowrap shrink-0 cursor-pointer"
           >
-            Price
+            Experience
+          </button>
+          <button
+            type="button"
+            onClick={() => scrollToSection('work')}
+            className="text-[#D7E2EA] font-medium uppercase tracking-wider text-xs sm:text-sm md:text-lg lg:text-[1.4rem] hover:opacity-70 transition-opacity duration-200 whitespace-nowrap shrink-0 cursor-pointer"
+          >
+            Work
           </button>
           <button
             type="button"
             onClick={() => scrollToSection('projects')}
-            className="text-[#D7E2EA] font-medium uppercase tracking-wider text-sm md:text-lg lg:text-[1.4rem] hover:opacity-70 transition-opacity duration-200 whitespace-nowrap shrink-0 cursor-pointer"
+            className="text-[#D7E2EA] font-medium uppercase tracking-wider text-xs sm:text-sm md:text-lg lg:text-[1.4rem] hover:opacity-70 transition-opacity duration-200 whitespace-nowrap shrink-0 cursor-pointer"
           >
             Projects
           </button>
           <button
             type="button"
             onClick={onOpenContact}
-            className="text-[#D7E2EA] font-medium uppercase tracking-wider text-sm md:text-lg lg:text-[1.4rem] hover:opacity-70 transition-opacity duration-200 whitespace-nowrap shrink-0 cursor-pointer"
+            className="text-[#D7E2EA] font-medium uppercase tracking-wider text-xs sm:text-sm md:text-lg lg:text-[1.4rem] hover:opacity-70 transition-opacity duration-200 whitespace-nowrap shrink-0 cursor-pointer"
           >
             Contact
           </button>
@@ -68,6 +74,16 @@ export function HeroSection({ onOpenPricing, onOpenContact }: HeroSectionProps) 
 
       <div className="flex-1" />
 
+      {/* Subtle ambient studio-light falloff behind character for natural scene integration */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none select-none absolute left-1/2 -translate-x-1/2 z-[5] w-[360px] sm:w-[460px] md:w-[560px] lg:w-[640px] h-[360px] sm:h-[460px] md:h-[520px] top-1/2 -translate-y-1/2 sm:top-auto sm:translate-y-0 sm:bottom-0"
+        style={{
+          background:
+            'radial-gradient(ellipse 58% 62% at 50% 56%, rgba(140, 174, 206, 0.075) 0%, rgba(100, 105, 115, 0.03) 42%, rgba(12, 12, 12, 0) 74%), radial-gradient(ellipse 36% 42% at 38% 58%, rgba(214, 166, 120, 0.03) 0%, rgba(12, 12, 12, 0) 70%)',
+        }}
+      />
+
       <div className="absolute left-1/2 -translate-x-1/2 z-10 w-[280px] sm:w-[360px] md:w-[440px] lg:w-[520px] top-1/2 -translate-y-1/2 sm:top-auto sm:translate-y-0 sm:bottom-0 pointer-events-auto">
         <FadeIn delay={0.6} y={30}>
           <Magnet
@@ -78,8 +94,8 @@ export function HeroSection({ onOpenPricing, onOpenContact }: HeroSectionProps) 
           >
             <ResilientImage
               src={HERO_PORTRAIT_URL}
-              alt="Sarthak — 3D Creator portrait"
-              fallbackTitle="Sarthak — 3D Creator"
+              alt="Stylized 3D portrait of Sarthak Suman Mishra"
+              fallbackTitle="Sarthak Suman Mishra"
               className="w-full h-auto object-contain drop-shadow-[0_24px_48px_rgba(0,0,0,0.65)] select-none"
               containerClassName="w-full aspect-[4/5] rounded-3xl"
             />
@@ -90,10 +106,10 @@ export function HeroSection({ onOpenPricing, onOpenContact }: HeroSectionProps) 
       <div className="flex justify-between items-end px-6 md:px-10 pb-7 sm:pb-8 md:pb-10 relative z-20">
         <FadeIn delay={0.35} y={20}>
           <p
-            className="text-[#D7E2EA] font-light uppercase tracking-wide leading-snug max-w-[160px] sm:max-w-[220px] md:max-w-[260px]"
+            className="text-[#D7E2EA] font-light uppercase tracking-wide leading-snug max-w-[180px] sm:max-w-[260px] md:max-w-[330px]"
             style={{ fontSize: 'clamp(0.75rem, 1.4vw, 1.5rem)' }}
           >
-            a 3d creator driven by crafting striking and unforgettable projects
+            a software engineer building intelligent, scalable and impactful digital solutions
           </p>
         </FadeIn>
 
