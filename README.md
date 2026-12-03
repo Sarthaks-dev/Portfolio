@@ -1,53 +1,50 @@
+<div align="center">
+
+<img src="./assets/portfolio-banner.png" alt="Sarthak Builds Portfolio Banner" width="100%">
+
 # Sarthak Builds
 
-<p align="center">
-  <strong>Software Developer · Full-Stack · AI/ML · IoT</strong>
-</p>
+### `Software Developer` · `Full-Stack` · `AI/ML` · `IoT`
 
-<p align="center">
-  <a href="https://sarthakbuilds.cloud.run/">
-    <img src="https://img.shields.io/badge/Portfolio-sarthakbuilds.cloud.run-111827?style=for-the-badge&logo=googlechrome&logoColor=white" alt="Portfolio">
-  </a>
-  <a href="https://github.com/Sarthaks-dev">
-    <img src="https://img.shields.io/badge/GitHub-Sarthaks--dev-111827?style=for-the-badge&logo=github&logoColor=white" alt="GitHub">
-  </a>
-</p>
+</div>
 
 ---
 
-## About
+## 👨‍💻 About
 
 I'm **Sarthak Suman Mishra**, a Computer Science & Engineering student at **KIIT University**, focused on building software across **full-stack development, AI/ML, backend systems, and IoT**.
 
-I enjoy turning ideas into functional products — from AI-powered career tools and natural-language database systems to IoT monitoring platforms and field-survey applications.
+I work on practical projects that combine user-facing applications, backend services, databases, machine learning, and connected systems.
 
 ---
 
-## Featured Projects
+## 🚀 Featured Projects
 
 ### ✦ Aura AI — AI Career Navigator
 
-An AI-powered career intelligence platform designed around resume intelligence, skill analysis, career roadmaps, and AI-assisted career workflows.
+An AI-powered career intelligence platform focused on resume intelligence, skill analysis, career roadmaps, and AI-assisted career workflows.
 
 **Highlights**
-- Resume / ATS analysis
-- Skill intelligence and gap identification
-- Evidence-grounded career roadmap
-- AI career copilot
-- Career activity and insights
-- Full-stack application architecture
+
+- 🎯 Resume & ATS analysis
+- 🧠 Skill intelligence and gap identification
+- 🗺️ Evidence-grounded career roadmap
+- 🤖 AI career copilot
+- 📊 Career activity and insights
+- ⚙️ Full-stack application architecture
 
 ---
 
 ### ✦ AgroSense
 
-A smart agriculture and IoT monitoring project focused on collecting and presenting agricultural/environmental data.
+A smart agriculture and IoT project focused on collecting and presenting agricultural and environmental data through a connected monitoring system.
 
 **Focus**
-- IoT-based monitoring
-- Sensor data
-- Real-time data visualization
-- Web-based monitoring interface
+
+- 🌱 IoT-based monitoring
+- 📡 Sensor data
+- 📊 Data visualization
+- 🖥️ Web-based monitoring interface
 
 ---
 
@@ -56,109 +53,94 @@ A smart agriculture and IoT monitoring project focused on collecting and present
 A natural-language database interface that converts user queries into SQL while working with database schema information.
 
 **Highlights**
-- Natural language → SQL
-- Schema-aware query generation
-- Database execution
-- Query safety verification
-- Result visualization and explanations
+
+- 💬 Natural language → SQL
+- 🗄️ Schema-aware querying
+- ⚡ Database execution
+- 🛡️ Query safety verification
+- 📈 Result visualization and explanations
 
 ---
 
 ### ✦ RBSK Field Surveyor
 
-A mobile-first Progressive Web App designed for field-survey workflows related to **Rashtriya Bal Swasthya Karyakram (RBSK)**.
+A mobile-first Progressive Web App designed for field-survey workflows related to the **Rashtriya Bal Swasthya Karyakram (RBSK)**.
 
 **Highlights**
-- Mobile-first interface
-- Offline-capable workflow
-- Field data collection
-- PWA architecture
+
+- 📱 Mobile-first interface
+- 📴 Offline-capable workflow
+- 📝 Field data collection
+- 🌐 Progressive Web App architecture
 
 ---
 
-## Technical Stack
+## 🧰 Technical Stack
 
-### Languages
-
-<p>
-  <img src="https://img.shields.io/badge/Python-3776AB?style=flat-square&logo=python&logoColor=white">
-  <img src="https://img.shields.io/badge/C-A8B9CC?style=flat-square&logo=c&logoColor=black">
-  <img src="https://img.shields.io/badge/C%2B%2B-00599C?style=flat-square&logo=cplusplus&logoColor=white">
-  <img src="https://img.shields.io/badge/JavaScript-F7DF1E?style=flat-square&logo=javascript&logoColor=black">
-  <img src="https://img.shields.io/badge/TypeScript-3178C6?style=flat-square&logo=typescript&logoColor=white">
-  <img src="https://img.shields.io/badge/SQL-336791?style=flat-square&logo=postgresql&logoColor=white">
-</p>
-
-### Frontend
+### 💻 Languages
 
 <p>
-  <img src="https://img.shields.io/badge/React-20232A?style=flat-square&logo=react&logoColor=61DAFB">
-  <img src="https://img.shields.io/badge/Vite-646CFF?style=flat-square&logo=vite&logoColor=white">
-  <img src="https://img.shields.io/badge/Tailwind_CSS-06B6D4?style=flat-square&logo=tailwindcss&logoColor=white">
-  <img src="https://img.shields.io/badge/HTML5-E34F26?style=flat-square&logo=html5&logoColor=white">
-  <img src="https://img.shields.io/badge/CSS3-1572B6?style=flat-square&logo=css3&logoColor=white">
+<img src="https://img.shields.io/badge/Python-3776AB?style=for-the-badge&logo=python&logoColor=white">
+<img src="https://img.shields.io/badge/C-A8B9CC?style=for-the-badge&logo=c&logoColor=black">
+<img src="https://img.shields.io/badge/C%2B%2B-00599C?style=for-the-badge&logo=cplusplus&logoColor=white">
+<img src="https://img.shields.io/badge/JavaScript-F7DF1E?style=for-the-badge&logo=javascript&logoColor=black">
+<img src="https://img.shields.io/badge/TypeScript-3178C6?style=for-the-badge&logo=typescript&logoColor=white">
+<img src="https://img.shields.io/badge/SQL-336791?style=for-the-badge&logo=postgresql&logoColor=white">
 </p>
 
-### Backend & Databases
+### 🎨 Frontend
 
 <p>
-  <img src="https://img.shields.io/badge/FastAPI-009688?style=flat-square&logo=fastapi&logoColor=white">
-  <img src="https://img.shields.io/badge/Node.js-339933?style=flat-square&logo=nodedotjs&logoColor=white">
-  <img src="https://img.shields.io/badge/Express-000000?style=flat-square&logo=express&logoColor=white">
-  <img src="https://img.shields.io/badge/PostgreSQL-4169E1?style=flat-square&logo=postgresql&logoColor=white">
-  <img src="https://img.shields.io/badge/Firebase-FFCA28?style=flat-square&logo=firebase&logoColor=black">
-  <img src="https://img.shields.io/badge/Supabase-3FCF8E?style=flat-square&logo=supabase&logoColor=white">
-  <img src="https://img.shields.io/badge/Docker-2496ED?style=flat-square&logo=docker&logoColor=white">
+<img src="https://img.shields.io/badge/React-20232A?style=for-the-badge&logo=react&logoColor=61DAFB">
+<img src="https://img.shields.io/badge/Vite-646CFF?style=for-the-badge&logo=vite&logoColor=white">
+<img src="https://img.shields.io/badge/Tailwind_CSS-06B6D4?style=for-the-badge&logo=tailwindcss&logoColor=white">
+<img src="https://img.shields.io/badge/HTML5-E34F26?style=for-the-badge&logo=html5&logoColor=white">
+<img src="https://img.shields.io/badge/CSS3-1572B6?style=for-the-badge&logo=css3&logoColor=white">
 </p>
 
-### AI / ML & Data
+### ⚙️ Backend & Databases
 
 <p>
-  <img src="https://img.shields.io/badge/PyTorch-EE4C2C?style=flat-square&logo=pytorch&logoColor=white">
-  <img src="https://img.shields.io/badge/Scikit--learn-F7931E?style=flat-square&logo=scikitlearn&logoColor=white">
-  <img src="https://img.shields.io/badge/Pandas-150458?style=flat-square&logo=pandas&logoColor=white">
-  <img src="https://img.shields.io/badge/NumPy-013243?style=flat-square&logo=numpy&logoColor=white">
-  <img src="https://img.shields.io/badge/OpenCV-5C3EE8?style=flat-square&logo=opencv&logoColor=white">
+<img src="https://img.shields.io/badge/FastAPI-009688?style=for-the-badge&logo=fastapi&logoColor=white">
+<img src="https://img.shields.io/badge/Node.js-339933?style=for-the-badge&logo=nodedotjs&logoColor=white">
+<img src="https://img.shields.io/badge/Express-000000?style=for-the-badge&logo=express&logoColor=white">
+<img src="https://img.shields.io/badge/PostgreSQL-4169E1?style=for-the-badge&logo=postgresql&logoColor=white">
+<img src="https://img.shields.io/badge/Firebase-FFCA28?style=for-the-badge&logo=firebase&logoColor=black">
+<img src="https://img.shields.io/badge/Supabase-3FCF8E?style=for-the-badge&logo=supabase&logoColor=white">
+<img src="https://img.shields.io/badge/Docker-2496ED?style=for-the-badge&logo=docker&logoColor=white">
 </p>
 
-### Tools
+### 🤖 AI / ML & Data
 
 <p>
-  <img src="https://img.shields.io/badge/Git-F05032?style=flat-square&logo=git&logoColor=white">
-  <img src="https://img.shields.io/badge/GitHub-181717?style=flat-square&logo=github&logoColor=white">
-  <img src="https://img.shields.io/badge/VS_Code-007ACC?style=flat-square&logo=visualstudiocode&logoColor=white">
+<img src="https://img.shields.io/badge/PyTorch-EE4C2C?style=for-the-badge&logo=pytorch&logoColor=white">
+<img src="https://img.shields.io/badge/Scikit--learn-F7931E?style=for-the-badge&logo=scikitlearn&logoColor=white">
+<img src="https://img.shields.io/badge/Pandas-150458?style=for-the-badge&logo=pandas&logoColor=white">
+<img src="https://img.shields.io/badge/NumPy-013243?style=for-the-badge&logo=numpy&logoColor=white">
+<img src="https://img.shields.io/badge/OpenCV-5C3EE8?style=for-the-badge&logo=opencv&logoColor=white">
 </p>
 
----
+### 🛠️ Tools
 
-## What I Build
-
-```text
-Full-Stack Applications
-        ↓
-Backend APIs & Databases
-        ↓
-AI / ML Systems
-        ↓
-IoT & Data Monitoring
-        ↓
-Production-Oriented Projects
-```
-
-My focus is on building projects where the frontend, backend, data layer, and intelligent functionality work together as a complete system.
-
----
-
-## Portfolio
-
-<p align="center">
-  <a href="https://sarthakbuilds.cloud.run/">
-    <strong>→ Visit Sarthak Builds</strong>
-  </a>
+<p>
+<img src="https://img.shields.io/badge/Git-F05032?style=for-the-badge&logo=git&logoColor=white">
+<img src="https://img.shields.io/badge/GitHub-181717?style=for-the-badge&logo=github&logoColor=white">
+<img src="https://img.shields.io/badge/VS_Code-007ACC?style=for-the-badge&logo=visualstudiocode&logoColor=white">
 </p>
 
 ---
 
-<p align="center">
-  Built by <strong>Sarthak Suman Mishra</strong>
-</p>
+<div align="center">
+
+## 🌐 Explore My Work
+
+<a href="https://sarthakbuilds.cloud.run/">
+<img src="https://img.shields.io/badge/VISIT%20LIVE%20PORTFOLIO-7C3AED?style=for-the-badge&logo=googlechrome&logoColor=white" alt="Visit Live Portfolio">
+</a>
+
+<br><br>
+
+**Sarthak Suman Mishra**  
+Computer Science & Engineering · KIIT University
+
+</div>
